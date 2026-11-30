@@ -5,6 +5,8 @@ Shader "Custom/LUTColorGrading"
         _MainTex("Texture", 2D) = "white" {}
         _LUT("LUT", 2D) = "white" {}
         _Contribution("Contribution", Range(0, 1)) = 1.0
+        [Space]
+        [Toggle] _OneMinusLUT("One Minus LUT", Float) = 0
     }
 
     SubShader
@@ -48,6 +50,7 @@ Shader "Custom/LUTColorGrading"
 
             CBUFFER_START(UnityPerMaterial)
             float _Contribution;
+            float _OneMinusLUT;
             CBUFFER_END
 
             Varyings vert(Attributes IN)
@@ -76,7 +79,7 @@ Shader "Custom/LUTColorGrading"
 
                 // Sample the LUT texture
                 float2 lutPos = float2(cell / COLORS + xOffset, yOffset);
-                half4 gradedCol = SAMPLE_TEXTURE2D(_LUT, sampler_LUT, lutPos);
+                half4 gradedCol = _OneMinusLUT ? half4(1, 1, 1, 1) - SAMPLE_TEXTURE2D(_LUT, sampler_LUT, lutPos) : SAMPLE_TEXTURE2D(_LUT, sampler_LUT, lutPos);
 
                 // Blend the original texture color with the LUT color based on the contribution factor
                 return lerp(color, gradedCol, _Contribution);

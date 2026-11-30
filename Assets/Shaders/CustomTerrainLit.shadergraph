@@ -1999,8 +1999,8 @@
     "m_ObjectId": "084ae50061fd4107b0e2d1fd63dc6e4f",
     "m_Title": "Layer 1 Albedo",
     "m_Position": {
-        "x": -2237.999755859375,
-        "y": 74.99999237060547
+        "x": -2238.0,
+        "y": 75.0
     }
 }
 
@@ -3522,7 +3522,7 @@
     "m_ObjectId": "2a0de3ba7b27449d97ab4d2ed0824a4f",
     "m_Title": "Albedo (Old)",
     "m_Position": {
-        "x": -4922.99951171875,
+        "x": -4923.0,
         "y": -871.0
     }
 }
@@ -6517,7 +6517,7 @@
     "m_ObjectId": "7bb841eb6bd749ecb14c49c26559ef3a",
     "m_Title": "Layer 0 Albedo",
     "m_Position": {
-        "x": -2228.999755859375,
+        "x": -2229.0,
         "y": -1081.0
     }
 }
@@ -10423,7 +10423,7 @@
     "m_ObjectId": "d392f86e95cb4016aff1886806617bff",
     "m_Title": "Normal (Old)",
     "m_Position": {
-        "x": -4976.99951171875,
+        "x": -4977.0,
         "y": 317.0
     }
 }
