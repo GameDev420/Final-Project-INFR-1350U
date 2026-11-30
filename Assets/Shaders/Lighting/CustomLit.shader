@@ -34,7 +34,7 @@ Shader "Custom/Lighting/Lit"
 		[Space]
 		[Header(Specular)]
 		[Space]
-		_SpecColor ("Specular Color", Color) = (1, 1, 1, 1)
+		[HDR] _SpecTint ("Specular Tint", Color) = (1, 1, 1, 1)
 		_Shininess ("Shininess", Float) = 30 // specular exponent
 
 		[Space]
@@ -61,7 +61,7 @@ Shader "Custom/Lighting/Lit"
 			#pragma vertex vert
 			#pragma fragment frag
 
-			#pragma multi_compile _ _FORWARD_PLUS
+			#pragma multi_compile _ _CLUSTER_LIGHT_LOOP
 
 			#pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
 			#pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
@@ -106,7 +106,7 @@ Shader "Custom/Lighting/Lit"
 			float _NormalStrength;
 
 			// Specular
-			float4 _SpecColor;
+			float4 _SpecTint;
 			float _Shininess;
 
 			// Shadows
@@ -163,14 +163,6 @@ Shader "Custom/Lighting/Lit"
 				return OUT;
 			}
 
-			// Checks whether nDotL has been calculated,and if not, calculates it using the given normal and light direction.
-			// While I'm sure basic vector math is really fast on the GPU, hopefully this approach is more efficient than potentially calculating it multiple times.
-			half ValidateNDotL(half nDotL, half3 normal, half3 lightDir)
-			{
-				if (nDotL < 0.0) nDotL = saturate(dot(normal, lightDir));
-				return nDotL;
-			}
-
 			half4 frag(Varyings IN) : SV_Target // Tells graphics pipeline to use this for fragment color (in conjuction with #pragma?)
 			{
 				half3 finalColor = half3(1, 1, 1);
@@ -178,10 +170,12 @@ Shader "Custom/Lighting/Lit"
 				// Declare commonly used variables here so they can be used and modified across muliple features
 				float3 normalWS = (float3)0;
 				half3 albedo = half3(1, 1, 1); // used as a base color even if "use albedo" is false. Found that using 'final color' for additional lights didn't work in areas not hit by main light
-				Light mainLight = GetMainLight();
 
-				float nDotL = -1.0;
-				float shadow = 0.0;
+				// Probably worse performance than per-vertex shadow coord calculation, but this should be more accurate and avoid the weird shadow rings with the per-vertex approach.
+				// I think this is because the vertex approach interpolates based on the current fragment? Or is literally just the same shadow coord for the entire triangle (still heavily inaccurate)
+				float4 shadowCoord = TransformWorldToShadowCoord(IN.positionWS);
+				// Populates light information from the shadow coordinates
+				Light mainLight = GetMainLight(shadowCoord);
 
 				if (_UseAlbedo == 1)
 				{
@@ -206,33 +200,23 @@ Shader "Custom/Lighting/Lit"
 				// Also ensure given WS normal is normalized
 				else normalWS = SafeNormalize(IN.normalWS);
 
+				float nDotL = saturate(dot(normalWS, mainLight.direction));
+
 				// Main Light Lambert + Shadows
 				if (_UseLambert == 1 && _UseShadows == 1)
 				{
-					// Probably worse performance than per-vertex shadow coord calculation, but this should be more accurate and avoid the weird shadow rings with the per-vertex approach.
-					// I think this is because the vertex approach interpolates based on the current fragment? Or is literally just the same shadow coord for the entire triangle (still heavily inaccurate)
-					float4 shadowCoord = TransformWorldToShadowCoord(IN.positionWS);
-
-					// Populates light information from the shadow coordinates
-					mainLight = GetMainLight(shadowCoord);
-
 					// Calculate proper shadow attenuation
 					float shadowAttenuation = lerp(1.0, mainLight.shadowAttenuation, _ShadowStrength);
 					shadowAttenuation = lerp(shadowAttenuation, 1.0, GetMainLightShadowFade(IN.positionWS));
 					shadowAttenuation = saturate(shadowAttenuation);
 
-					// Get light multiplier (angular contribution, clamped from 0-1)
-					nDotL = ValidateNDotL(nDotL, normalWS, mainLight.direction);
-
-					finalColor += mainLight.color.rgb * shadowAttenuation * nDotL * albedo;
+					finalColor = shadowAttenuation * nDotL * mainLight.color.rgb * finalColor;
 				}
 				// Main Light Lambert Only
 				else if (_UseLambert == 1)
 				{
-					nDotL = ValidateNDotL(nDotL, normalWS, mainLight.direction);
-
 					// Calculate non-ambient color (just color, texture, and main light contribution)
-					finalColor = nDotL * mainLight.color.rgb * albedo;
+					finalColor = nDotL * mainLight.color.rgb * finalColor;
 				}
 				// Main Light Shadows Only
 				else if (_UseShadows == 1)
@@ -241,14 +225,13 @@ Shader "Custom/Lighting/Lit"
 					shadowAttenuation = lerp(shadowAttenuation, 1.0, GetMainLightShadowFade(IN.positionWS));
 					shadowAttenuation = saturate(shadowAttenuation);
 
-					nDotL = ValidateNDotL(nDotL, normalWS, mainLight.direction);
 					finalColor *= saturate(shadowAttenuation * nDotL);
 
 					// ^ Shadow Docs
 					// https://docs.unity.com/en-us/engine/6000.0/manual/materials-and-shaders/shaders/writing-custom-shaders-urp/use-built-in-shader-methods/shadows
 				}
 
-				if (_UseSpecular == 1)
+				if (_UseSpecular == 1 && nDotL > 0)
 				{
 					half3 lightDir = normalize(mainLight.direction);
 
@@ -256,10 +239,7 @@ Shader "Custom/Lighting/Lit"
 
 					half3 viewDir = normalize(IN.viewDirWS);
 					half specFactor = pow(saturate(dot(reflectDir, viewDir)), max(_Shininess, 1));
-					//half3 specular = _SpecColor.rgb * specFactor;
-					half3 specular = mainLight.color.rgb * specFactor; // I like using the light color instead :)
-
-					nDotL = ValidateNDotL(nDotL, normalWS, lightDir);
+					half3 specular = specFactor * mainLight.color.rgb * _SpecTint.rgb; // I like using the light's color, too :)
 
 					// Apply specular reflections to fragment color
 					// Found that without multiplying by nDotL, specular reflections would appear even on the back side of objects (where nDotL is negative)
@@ -299,18 +279,18 @@ Shader "Custom/Lighting/Lit"
 						{
 							// Apply both lambert lighting AND shadows
 							// Calculation works better together rather than in separate operations
-							finalColor += light.color.rgb * light.distanceAttenuation * shadowAttenuation * dotProduct * albedo;
+							finalColor += light.distanceAttenuation * shadowAttenuation * dotProduct * light.color.rgb * albedo;
 						}
 						else if (_UseLambert == 1)
 						{
 							// Lambert lighting only
-							finalColor += light.distanceAttenuation * dotProduct * light.color * albedo;
+							finalColor += dotProduct * light.distanceAttenuation * light.color.rgb * albedo;
 						}
 						else if (_UseShadows == 1)
 						{
 							// Shadow darkening only
 							// Haven't thought about this too much, so likely not physically accurate, but looks good enough for our scene
-							finalColor *= saturate(light.distanceAttenuation * shadowAttenuation * dotProduct);
+							finalColor *= lerp(1.0, shadowAttenuation, light.distanceAttenuation);
 						}
 
 						// Specular

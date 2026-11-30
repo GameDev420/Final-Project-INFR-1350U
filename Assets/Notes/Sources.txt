@@ -1,0 +1,4 @@
+
+https://discussions.unity.com/t/visual-effect-graph-shader-graph-missing-from-output-particle-unlit-mesh/1577091
+
+https://discussions.unity.com/t/vfx-not-spawning-when-set-lifetime-component-is-active-with-shader-graph-output/1696402/5

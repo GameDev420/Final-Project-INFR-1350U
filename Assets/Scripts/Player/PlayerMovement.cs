@@ -62,7 +62,7 @@ public class PlayerMovement : MonoBehaviour
 
     void Update()
     {
-        if (allowAirMovement || controller.isGrounded) smoothedInput.Smooth(Time.deltaTime);
+        if (allowAirMovement || controller.isGrounded || smoothedInput.TargetValue.sqrMagnitude < 0.03f) smoothedInput.Smooth(Time.deltaTime);
 
         if (controller.isGrounded && velocity.y < 0.0f)
         {

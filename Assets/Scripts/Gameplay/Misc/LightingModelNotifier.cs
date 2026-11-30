@@ -45,6 +45,8 @@ public class LightingModelNotifier : MonoBehaviour
 
         if (instance == null) instance = this;
         else Debug.LogWarning("Two LightingModelNotifiers coexist.", this);
+
+        ResetToGlobalDefaults();
     }
 
     private void Start()
@@ -85,7 +87,7 @@ public class LightingModelNotifier : MonoBehaviour
     {
         if (instance != null && action != null) instance.onModelChanged += action;
     }
-    public static void UnsubscribeToModelChange(ModelChangeHandler action)
+    public static void UnsubscribeFromModelChange(ModelChangeHandler action)
     {
         if (instance != null && instance.onModelChanged != null && action != null) instance.onModelChanged -= action;
     }

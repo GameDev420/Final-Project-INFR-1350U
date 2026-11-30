@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.Events;
-using FirstGearGames.SmoothCameraShaker;
 
 public class CameraWalkDisplacement : MonoBehaviour
 {
@@ -11,10 +10,10 @@ public class CameraWalkDisplacement : MonoBehaviour
     [SerializeField] float heightDisplacement = 1.0f;
     [SerializeField] PlayerMovement movement;
     [SerializeField] Transform m_Camera;
-    [SerializeField] ShakeData idleShakeData;
+    /*[SerializeField] ShakeData idleShakeData;
     [SerializeField] ShakeData walkShakeData;
     [SerializeField] ShakeData jumpShakeData;
-    [SerializeField] ShakeData landShakeData;
+    [SerializeField] ShakeData landShakeData;*/
     [Space]
     [SerializeField] UnityEvent onFootstep;
     public UnityEvent OnFootstep => onFootstep;
@@ -35,10 +34,10 @@ public class CameraWalkDisplacement : MonoBehaviour
         initLocalCamPos = m_Camera.localPosition;
     }
 
-    private void Start()
+    /*private void Start()
     {
         OnStopMove();
-    }
+    }*/
 
     private void Update()
     {
@@ -48,9 +47,9 @@ public class CameraWalkDisplacement : MonoBehaviour
         {
             time += Time.deltaTime * speed * Mathf.Clamp01(MoveInput.magnitude);
 
-            if (Mathf.Abs(prevMoveInput.x) <= StopThreshold && Mathf.Abs(prevMoveInput.y) <= StopThreshold) OnStartMove();
+            //if (Mathf.Abs(prevMoveInput.x) <= StopThreshold && Mathf.Abs(prevMoveInput.y) <= StopThreshold) OnStartMove();
         }
-        else if (Mathf.Abs(prevMoveInput.x) > StopThreshold || Mathf.Abs(prevMoveInput.y) > StopThreshold) OnStopMove();
+        //else if (Mathf.Abs(prevMoveInput.x) > StopThreshold || Mathf.Abs(prevMoveInput.y) > StopThreshold) OnStopMove();
 
         var lerpTime = Mathf.Sin(time) * 0.5f + 0.5f;
         m_Camera.localPosition = Vector3.Lerp(initLocalCamPos + 0.5f * heightDisplacement * Vector3.up, initLocalCamPos + 0.5f * heightDisplacement * Vector3.down, lerpTime);
@@ -67,7 +66,7 @@ public class CameraWalkDisplacement : MonoBehaviour
         prevLerpTime = lerpTime;
     }
 
-    void OnStartMove()
+    /*void OnStartMove()
     {
         CameraShakerHandler.FadeOut();
         CameraShakerHandler.Shake(walkShakeData);
@@ -76,7 +75,7 @@ public class CameraWalkDisplacement : MonoBehaviour
     {
         CameraShakerHandler.FadeOut();
         if (idleShakeData != null) CameraShakerHandler.Shake(idleShakeData);
-    }
+    }*/
 
     void OnStep()
     {
@@ -87,21 +86,21 @@ public class CameraWalkDisplacement : MonoBehaviour
     {
         jumping = true;
 
-        CameraShakerHandler.FadeOut();
-        if (jumpShakeData != null) CameraShakerHandler.Shake(jumpShakeData);
+        /*CameraShakerHandler.FadeOut();
+        if (jumpShakeData != null) CameraShakerHandler.Shake(jumpShakeData);*/
     }
     public void OnLand()
     {
         jumping = false;
 
-        CameraShakerHandler.FadeOut();
+        /*CameraShakerHandler.FadeOut();
         if (landShakeData != null) CameraShakerHandler.Shake(landShakeData);
 
-        if (MoveInput.sqrMagnitude > 0.01f) OnStartMove();
+        if (MoveInput.sqrMagnitude > 0.01f) OnStartMove();*/
     }
 
-    private void OnDisable()
+    /*private void OnDisable()
     {
         CameraShakerHandler.FadeOut();
-    }
+    }*/
 }

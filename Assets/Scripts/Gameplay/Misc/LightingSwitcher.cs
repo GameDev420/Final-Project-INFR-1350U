@@ -39,7 +39,7 @@ public class LightingSwitcher : MonoBehaviour
     }
 
     void OnEnable() => LightingModelNotifier.SubscribeToModelChange(OnLightChanged);
-    void OnDisable() => LightingModelNotifier.UnsubscribeToModelChange(OnLightChanged);
+    void OnDisable() => LightingModelNotifier.UnsubscribeFromModelChange(OnLightChanged);
 
     void OnDestroy()
     {
