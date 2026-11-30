@@ -3517,7 +3517,7 @@
     "m_ObjectId": "738ea5e625f14d0c98e0935e5cfce8a5",
     "m_Title": "Lambert",
     "m_Position": {
-        "x": -2327.0,
+        "x": -2327.333251953125,
         "y": 352.0
     }
 }
@@ -4925,8 +4925,8 @@
     "m_ObjectId": "ae26ffd23339480aa0c2b27329f83c03",
     "m_Title": "Fog Toggle",
     "m_Position": {
-        "x": -965.0,
-        "y": 21.0
+        "x": -965.3331909179688,
+        "y": 20.666706085205079
     }
 }
 
@@ -5261,8 +5261,8 @@
     "m_ObjectId": "c247b08fcea24502a367a7cfc05ff6fe",
     "m_Title": "Ambient Lighting",
     "m_Position": {
-        "x": -2230.0,
-        "y": 991.0
+        "x": -2230.66650390625,
+        "y": 990.6668090820313
     }
 }
 
@@ -5686,8 +5686,8 @@
     "m_ObjectId": "d7648845c924467199f60a9e4cd90b3d",
     "m_Title": "Normal Frag Coloring (Albedo)",
     "m_Position": {
-        "x": -3287.0,
-        "y": 164.0
+        "x": -3287.333251953125,
+        "y": 164.0001220703125
     }
 }
 
