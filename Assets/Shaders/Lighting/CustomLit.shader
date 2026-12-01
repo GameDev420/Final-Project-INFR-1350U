@@ -36,6 +36,9 @@ Shader "Custom/Lighting/Lit"
 		[Space]
 		[HDR] _SpecTint ("Specular Tint", Color) = (1, 1, 1, 1)
 		_Shininess ("Shininess", Float) = 30 // specular exponent
+		
+		// Note that this currently uses ONLY THE ALPHA channel of the texture to multiply any 
+		[NoScaleOffset] _MetallicSmoothness ("Metallic Smoothness", 2D) = "white" {}
 
 		[Space]
 		[Header(Shadows)]
@@ -82,11 +85,11 @@ Shader "Custom/Lighting/Lit"
 			float4 _BaseMap_ST; // Tiling and offset (combined with TRANSFORM_TEX, Unity does the rest)
 
 			TEXTURE2D(_NormalMap);
-			SAMPLER(sampler_NormalMap); // TODO: see if you can use a single sampler for both albedo and normal maps
+			SAMPLER(sampler_NormalMap);
 
-			// Declare vars here again so GPU can read it
-			// These MATCH the property names (at least the ones we want to connect/define)
-			// Types include float, float4, bool Texture2D, float4x4, etc.
+			TEXTURE2D(_MetallicSmoothness);
+			SAMPLER(sampler_MetallicSmoothness);
+
 			CBUFFER_START(UnityPerMaterial)
 
 			// Toggles
@@ -163,13 +166,14 @@ Shader "Custom/Lighting/Lit"
 				return OUT;
 			}
 
-			half4 frag(Varyings IN) : SV_Target // Tells graphics pipeline to use this for fragment color (in conjuction with #pragma?)
+			half4 frag(Varyings IN) : SV_Target // Tells graphics pipeline to use this for fragment color (in conjuction with #pragma)
 			{
 				half3 finalColor = half3(1, 1, 1);
 
 				// Declare commonly used variables here so they can be used and modified across muliple features
 				float3 normalWS = (float3)0;
 				half3 albedo = half3(1, 1, 1); // used as a base color even if "use albedo" is false. Found that using 'final color' for additional lights didn't work in areas not hit by main light
+				half specMultiplier = SAMPLE_TEXTURE2D(_MetallicSmoothness, sampler_MetallicSmoothness, IN.uv).a;
 
 				// Probably worse performance than per-vertex shadow coord calculation, but this should be more accurate and avoid the weird shadow rings with the per-vertex approach.
 				// I think this is because the vertex approach interpolates based on the current fragment? Or is literally just the same shadow coord for the entire triangle (still heavily inaccurate)
@@ -243,7 +247,7 @@ Shader "Custom/Lighting/Lit"
 
 					// Apply specular reflections to fragment color
 					// Found that without multiplying by nDotL, specular reflections would appear even on the back side of objects (where nDotL is negative)
-					finalColor += specular * nDotL;
+					finalColor += specular * nDotL * specMultiplier;
 				}
 
 				// Additional Lights
@@ -299,7 +303,7 @@ Shader "Custom/Lighting/Lit"
 							half3 viewDir = GetWorldSpaceNormalizeViewDir(IN.positionWS);
 							half3 reflectDir = reflect(-light.direction, normalWS);
 							half specValue = pow(saturate(dot(reflectDir, viewDir)), max(_Shininess, 1));
-							finalColor += specValue * light.color.rgb * light.shadowAttenuation * light.distanceAttenuation; // No specular if covered in shadow (though maybe could add multiply by like 0.25 if so to fake indirect lighting?)
+							finalColor += specValue * light.color.rgb * light.shadowAttenuation * light.distanceAttenuation * specMultiplier; // No specular if covered in shadow (though maybe could add multiply by like 0.25 if so to fake indirect lighting?)
 						}
 
 					LIGHT_LOOP_END

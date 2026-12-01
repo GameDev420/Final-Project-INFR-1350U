@@ -2,7 +2,6 @@ using Assets.Scripts.Utility.Physics;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.InputSystem;
-using static UnityEngine.GraphicsBuffer;
 
 [RequireComponent(typeof(PlayerRaycaster))]
 public class PlayerPhysicsInteractor : MonoBehaviour
@@ -84,7 +83,8 @@ public class PlayerPhysicsInteractor : MonoBehaviour
 
             var targetRot = Camera.main.transform.rotation * mainSelection.localGrabRot;
 
-            var targetPosVel = (desiredPoint - mainSelection.prevTargetPos) / spdVelocityCalculator.dt;
+            //var targetPosVel = (desiredPoint - mainSelection.prevTargetPos) / spdVelocityCalculator.dt;
+            var targetPosVel = Vector3.zero;
             var targetRotVel = Vector3.zero;
 
             mainSelection.prevTargetPos = desiredPoint;
@@ -92,8 +92,14 @@ public class PlayerPhysicsInteractor : MonoBehaviour
             spdVelocityCalculator.mass = mainSelection.body.mass;
 
             // Apply SPD forces
-            mainSelection.body.linearVelocity = spdVelocityCalculator.ComputSPDForce(currentGrabPoint, mainSelection.body.linearVelocity, desiredPoint, targetPosVel);
-            mainSelection.body.angularVelocity = spdRotationCalculator.ComputSPDTorque(mainSelection.body.rotation, mainSelection.body.angularVelocity, targetRot, targetRotVel);
+            mainSelection.body.AddForce(-mainSelection.body.GetAccumulatedForce());
+            mainSelection.body.AddTorque(-mainSelection.body.GetAccumulatedTorque());
+            
+            mainSelection.body.AddForce(spdVelocityCalculator.ComputSPDForce(currentGrabPoint, mainSelection.body.linearVelocity, desiredPoint, targetPosVel), ForceMode.VelocityChange);
+            mainSelection.body.AddTorque(spdRotationCalculator.ComputSPDTorque(mainSelection.body.rotation, mainSelection.body.angularVelocity, targetRot, targetRotVel), ForceMode.VelocityChange);
+
+            //mainSelection.body.linearVelocity = spdVelocityCalculator.ComputSPDForce(currentGrabPoint, mainSelection.body.linearVelocity, desiredPoint, targetPosVel);
+            //mainSelection.body.angularVelocity = spdRotationCalculator.ComputSPDTorque(mainSelection.body.rotation, mainSelection.body.angularVelocity, targetRot, targetRotVel);
         }
     }
 

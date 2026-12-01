@@ -3766,8 +3766,8 @@
     "m_ObjectId": "effd4defc86942818c4ed6dda1a8375a",
     "m_Title": "Interpolate Alpha",
     "m_Position": {
-        "x": -963.0001220703125,
-        "y": -142.00001525878907
+        "x": -963.0,
+        "y": -142.0
     }
 }
 

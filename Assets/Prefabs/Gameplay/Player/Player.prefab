@@ -733,11 +733,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1c5f3eca5837bfb449a1df654c8bae86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInteractor
-  positionKP: 12
-  positionKD: 0
-  rotationKP: 12
-  rotationKD: 0
-  throwVelocityMultiplier: 0.333
+  positionKP: 20
+  positionKD: -0.5
+  rotationKP: 20
+  rotationKD: -0.5
+  throwVelocityMultiplier: 0.7
   maxThrowVelocity: Infinity
   enableOutline: 1
   onHoverTargetChanged:
@@ -2097,10 +2097,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 4444713398351041685}
     m_Modifications:
+    - target: {fileID: 599999736416173776, guid: b8349312d2446c74bb1e4c3e39aaf9dc, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0.00024414062
+      objectReference: {fileID: 0}
     - target: {fileID: 1062340619963005780, guid: b8349312d2446c74bb1e4c3e39aaf9dc, type: 3}
       propertyPath: inventory
       value: 
       objectReference: {fileID: 1374397896329171923}
+    - target: {fileID: 2518650276468166776, guid: b8349312d2446c74bb1e4c3e39aaf9dc, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0.00024414062
+      objectReference: {fileID: 0}
     - target: {fileID: 5135358559389641081, guid: b8349312d2446c74bb1e4c3e39aaf9dc, type: 3}
       propertyPath: m_Name
       value: HUD

@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 8765474192728515944}
   - component: {fileID: 7240114750674255864}
   - component: {fileID: 2668987288003424362}
+  - component: {fileID: 2604023441152431282}
   m_Layer: 7
   m_Name: Log
   m_TagString: Untagged
@@ -75,6 +76,24 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TreeResourceComponent
   health: 1
   resourceType: {fileID: 0}
+--- !u!114 &2604023441152431282
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 354416994481745219}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 33ed0920a7e3dd94fa67a2a0c84ae07d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UnderwaterPhysics
+  appxMaxHeight: 2
+  buoyancyForce: 14
+  underwaterDamping: 1.4
+  underwaterAngularDamping: 0.35
+  underwaterGravityMultiplier: 0.6
+  initialVelocityMultiplier: 0.6
 --- !u!1 &5344634984259929288
 GameObject:
   m_ObjectHideFlags: 0
