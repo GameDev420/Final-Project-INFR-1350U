@@ -3,12 +3,7 @@ guid: 59c8b6b7ba189c44e9e7dda069798e5b
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects:
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Village House
-    second: {fileID: 2100000, guid: 922e3486f2ffb5c4fadb727366e9cd14, type: 2}
+  externalObjects: {}
   materials:
     materialImportMode: 2
     materialName: 0
