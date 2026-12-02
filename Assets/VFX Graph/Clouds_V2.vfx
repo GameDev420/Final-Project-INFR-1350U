@@ -60,30 +60,6 @@ MonoBehaviour:
     - model: {fileID: 8926484042661615422}
       id: 0
       isStickyNote: 0
-    - model: {fileID: 8926484042661615344}
-      id: 0
-      isStickyNote: 0
-    - model: {fileID: 8926484042661615154}
-      id: 0
-      isStickyNote: 0
-    - model: {fileID: 8926484042661615156}
-      id: 0
-      isStickyNote: 0
-    - model: {fileID: 8926484042661615272}
-      id: 0
-      isStickyNote: 0
-    - model: {fileID: 8926484042661615163}
-      id: 0
-      isStickyNote: 0
-    - model: {fileID: 8926484042661615167}
-      id: 0
-      isStickyNote: 0
-    - model: {fileID: 8926484042661615170}
-      id: 0
-      isStickyNote: 0
-    - model: {fileID: 8926484042661614827}
-      id: 0
-      isStickyNote: 0
   stickyNoteInfos: []
   categories: []
   uiBounds:
@@ -3524,7 +3500,7 @@ MonoBehaviour:
       m_Type:
         m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral,
           PublicKeyToken=b77a5c561934e089
-      m_SerializableObject: 1
+      m_SerializableObject: 2
     m_Space: -1
   m_Property:
     name: _Light_Intensity
