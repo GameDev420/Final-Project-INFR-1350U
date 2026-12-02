@@ -631,6 +631,10 @@ MonoBehaviour:
         m_CallState: 2
     m_ActionId: aca10caa-0026-4da6-b045-a3cad8f09067
     m_ActionName: Player/LUTToggle3
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: 9ad00375-a7c9-4f8d-935f-773eb75b23ce
+    m_ActionName: 'Player/LUTToggle4[/Keyboard/ctrl,/Keyboard/4,/Keyboard/alt,/Keyboard/shift]'
   m_NeverAutoSwitchControlSchemes: 0
   m_DefaultControlScheme: 
   m_DefaultActionMap: Player
@@ -733,11 +737,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1c5f3eca5837bfb449a1df654c8bae86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInteractor
-  positionKP: 20
-  positionKD: -0.5
-  rotationKP: 20
-  rotationKD: -0.5
-  throwVelocityMultiplier: 0.7
+  positionKP: 14
+  positionKD: 1
+  rotationKP: 14
+  rotationKD: 1
+  throwVelocityMultiplier: 0.65
   maxThrowVelocity: Infinity
   enableOutline: 1
   onHoverTargetChanged:
@@ -2097,18 +2101,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 4444713398351041685}
     m_Modifications:
-    - target: {fileID: 599999736416173776, guid: b8349312d2446c74bb1e4c3e39aaf9dc, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: 0.00024414062
-      objectReference: {fileID: 0}
     - target: {fileID: 1062340619963005780, guid: b8349312d2446c74bb1e4c3e39aaf9dc, type: 3}
       propertyPath: inventory
       value: 
       objectReference: {fileID: 1374397896329171923}
-    - target: {fileID: 2518650276468166776, guid: b8349312d2446c74bb1e4c3e39aaf9dc, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: 0.00024414062
-      objectReference: {fileID: 0}
     - target: {fileID: 5135358559389641081, guid: b8349312d2446c74bb1e4c3e39aaf9dc, type: 3}
       propertyPath: m_Name
       value: HUD

@@ -212,7 +212,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0.00012207031, y: 0}
+  m_AnchoredPosition: {x: 0.00024414062, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9066154726108949431
@@ -247,12 +247,14 @@ MonoBehaviour:
 
     <size=30> Ctrl/Alt/Shift +
 
-    1 - Farm
+    1 - Default
 
-    2 - Fog
+    2 -
+    Farm
 
-    3
-    - Monochrome</size>'
+    3 - Fog
+
+    4 - Monochrome</size>'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8e72fdaef2d8ac542a49281aa669c889, type: 2}
   m_sharedMaterial: {fileID: 5993636373020757793, guid: 8e72fdaef2d8ac542a49281aa669c889, type: 2}
@@ -358,7 +360,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0.00012207031, y: 0}
+  m_AnchoredPosition: {x: 0.00024414062, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1987064191060729086
@@ -393,12 +395,14 @@ MonoBehaviour:
 
     <size=30> Ctrl/Alt/Shift +
 
-    1 - Farm
+    1 - Default
 
-    2 - Fog
+    2 -
+    Farm
 
-    3
-    - Monochrome</size>'
+    3 - Fog
+
+    4 - Monochrome</size>'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8e72fdaef2d8ac542a49281aa669c889, type: 2}
   m_sharedMaterial: {fileID: 5993636373020757793, guid: 8e72fdaef2d8ac542a49281aa669c889, type: 2}
