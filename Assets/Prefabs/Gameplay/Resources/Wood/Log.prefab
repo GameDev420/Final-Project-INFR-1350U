@@ -89,11 +89,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UnderwaterPhysics
   appxMaxHeight: 2
-  buoyancyForce: 14
+  buoyancyForce: 23
+  impactForce: -0.93
   underwaterDamping: 1.4
   underwaterAngularDamping: 0.35
   underwaterGravityMultiplier: 0.6
   initialVelocityMultiplier: 0.6
+  initialAngularVelocityMultiplier: 0.97
+  waterForceWorldSpace: {x: -1.5, y: 0, z: 0}
 --- !u!1 &5344634984259929288
 GameObject:
   m_ObjectHideFlags: 0

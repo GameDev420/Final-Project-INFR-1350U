@@ -30,6 +30,9 @@ public class PlayerPhysicsInteractor : MonoBehaviour
     [Tooltip("Multiplier for the velocity when releasing an object.")]
     [SerializeField] float throwVelocityMultiplier = 0.3f;
     [SerializeField] float maxThrowVelocity = Mathf.Infinity;
+    [Space]
+    [SerializeField] bool ignoreCollisions = true;
+    [SerializeField] Collider playerCollider;
     SPDVector3CalculatorV2 spdVelocityCalculator;
     SPDQuaternionCalculatorV2 spdRotationCalculator;
     Selection mainSelection;
@@ -71,6 +74,8 @@ public class PlayerPhysicsInteractor : MonoBehaviour
         spdVelocityCalculator.kd = positionKD;
         spdRotationCalculator.kp = rotationKP;
         spdRotationCalculator.kd = rotationKD;
+
+        if (playerCollider == null && !Application.isPlaying) TryGetComponent(out playerCollider);
     }
 #endif
 
@@ -124,12 +129,16 @@ public class PlayerPhysicsInteractor : MonoBehaviour
                 mainSelection.localGrabRot = Quaternion.Inverse(forwardRaycast.RaycastHit.rigidbody.transform.rotation) * Camera.main.transform.rotation;
 
                 mainSelection.prevTargetPos = Camera.main.transform.position + Camera.main.transform.forward * mainSelection.grabDist;
+
+                if (ignoreCollisions) ChangeCollisions(mainSelection.body, playerCollider, true);
             }
         }
         else if (context.canceled)
         {
             if (mainSelection.body != null)
             {
+                if (ignoreCollisions) ChangeCollisions(mainSelection.body, playerCollider, false);
+
                 mainSelection.body.linearVelocity *= throwVelocityMultiplier;
 
                 // Limit the throw velocity to the maximum
@@ -163,5 +172,13 @@ public class PlayerPhysicsInteractor : MonoBehaviour
             else
                 lightingSwitcher.DisableOutline();
         }
+    }
+
+    static void ChangeCollisions(Rigidbody target, Collider player, bool ignore)
+    {
+        if (target == null) return;
+        var colliders = target.GetComponentsInChildren<Collider>();
+        foreach (var collider in colliders)
+            Physics.IgnoreCollision(collider, player, ignore);
     }
 }

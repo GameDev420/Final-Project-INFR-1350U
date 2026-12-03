@@ -40,8 +40,11 @@ Shader "Custom/Effects/BasicOutline"
 		[Space]
 		[Header(Specular)]
 		[Space]
-		_SpecColor ("Specular Color", Color) = (1, 1, 1, 1)
-		_Shininess ("Shininess", Float) = 1 // specular exponent
+		[HDR] _SpecTint ("Specular Tint", Color) = (1, 1, 1, 1)
+		_Shininess ("Shininess", Float) = 30 // specular exponent
+		
+		// Note that this currently uses ONLY THE ALPHA channel of the texture to multiply any 
+		[NoScaleOffset] _MetallicSmoothness ("Metallic Smoothness", 2D) = "white" {}
 
 		[Space]
 		[Header(Shadows)]
@@ -61,31 +64,33 @@ Shader "Custom/Effects/BasicOutline"
 
 			HLSLPROGRAM
 
-			// Define which functions to use for vertex/fragment shaders
 			#pragma vertex vert
 			#pragma fragment frag
+
+			#pragma multi_compile _ _CLUSTER_LIGHT_LOOP
 
 			#pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
 			#pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
 			#pragma multi_compile _ _ADDITIONAL_LIGHT_SHADOWS
+			
+			#pragma multi_compile_fragment _ _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
 
 			#pragma multi_compile_fog
 
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
-			//#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl" // Should be included in Core.hlsl
 
 			// Declare texture reference and sampler
 			TEXTURE2D(_BaseMap);
 			SAMPLER(sampler_BaseMap);
-			float4 _BaseMap_ST; // Tiling and offset (combined with TRANSFORM_TEX, Unity does the rest)
+			float4 _BaseMap_ST;
 
 			TEXTURE2D(_NormalMap);
-			SAMPLER(sampler_NormalMap); // TODO: see if you can use a single sampler for both albedo and normal maps
+			SAMPLER(sampler_NormalMap);
 
-			// Declare vars here again so GPU can read it
-			// These MATCH the property names (at least the ones we want to connect/define)
-			// Types include float, float4, bool Texture2D, float4x4, etc.
+			TEXTURE2D(_MetallicSmoothness);
+			SAMPLER(sampler_MetallicSmoothness);
+
 			CBUFFER_START(UnityPerMaterial)
 
 			// Toggles
@@ -105,7 +110,7 @@ Shader "Custom/Effects/BasicOutline"
 			float _NormalStrength;
 
 			// Specular
-			float4 _SpecColor;
+			float4 _SpecTint;
 			float _Shininess;
 
 			// Shadows
@@ -153,34 +158,23 @@ Shader "Custom/Effects/BasicOutline"
 				
 				OUT.uv = TRANSFORM_TEX(IN.uv, _BaseMap);
 
-				// Example implementation for receiving shadows on slides
-				// Probably better performance (i.e. per-vertex shadow coord calculation), but created immensely incorrect shadows (rings around surface below camera)
-				//VertexPositionInputs positions = GetVertexPositionInputs(IN.positionOS.xyz);
-				//OUT.shadowCoords = TransformWorldToShadowCoord(positions.positionWS);
-				//OUT.shadowCoords = GetShadowCoord(positions);
-
 				return OUT;
 			}
 
-			// Checks whether nDotL has been calculated,and if not, calculates it using the given normal and light direction.
-			// While I'm sure basic vector math is really fast on the GPU, hopefully this approach is more efficient than potentially calculating it multiple times.
-			half ValidateNDotL(half nDotL, half3 normal, half3 lightDir)
-			{
-				if (nDotL < 0.0) nDotL = saturate(dot(normal, lightDir));
-				return nDotL;
-			}
-
-			half4 frag(Varyings IN) : SV_Target // Tells graphics pipeline to use this for fragment color (in conjuction with #pragma?)
+			half4 frag(Varyings IN) : SV_Target // Tells graphics pipeline to use this for fragment color (in conjuction with #pragma)
 			{
 				half3 finalColor = half3(1, 1, 1);
 
 				// Declare commonly used variables here so they can be used and modified across muliple features
 				float3 normalWS = (float3)0;
 				half3 albedo = half3(1, 1, 1); // used as a base color even if "use albedo" is false. Found that using 'final color' for additional lights didn't work in areas not hit by main light
-				Light mainLight = GetMainLight();
+				half specMultiplier = SAMPLE_TEXTURE2D(_MetallicSmoothness, sampler_MetallicSmoothness, IN.uv).a;
 
-				float nDotL = -1.0;
-				float shadow = 0.0;
+				// Probably worse performance than per-vertex shadow coord calculation, but this should be more accurate and avoid the weird shadow rings with the per-vertex approach.
+				// I think this is because the vertex approach interpolates based on the current fragment? Or is literally just the same shadow coord for the entire triangle (still heavily inaccurate)
+				float4 shadowCoord = TransformWorldToShadowCoord(IN.positionWS);
+				// Populates light information from the shadow coordinates
+				Light mainLight = GetMainLight(shadowCoord);
 
 				if (_UseAlbedo == 1)
 				{
@@ -205,16 +199,38 @@ Shader "Custom/Effects/BasicOutline"
 				// Also ensure given WS normal is normalized
 				else normalWS = SafeNormalize(IN.normalWS);
 
-				if (_UseLambert == 1)
-				{
-					// Get light multiplier (angular contribution, clamped from 0-1)
-					nDotL = ValidateNDotL(nDotL, normalWS, mainLight.direction);
+				float nDotL = saturate(dot(normalWS, mainLight.direction));
 
+				// Main Light Lambert + Shadows
+				if (_UseLambert == 1 && _UseShadows == 1)
+				{
+					// Calculate proper shadow attenuation
+					float shadowAttenuation = lerp(1.0, mainLight.shadowAttenuation, _ShadowStrength);
+					shadowAttenuation = lerp(shadowAttenuation, 1.0, GetMainLightShadowFade(IN.positionWS));
+					shadowAttenuation = saturate(shadowAttenuation);
+
+					finalColor = shadowAttenuation * nDotL * mainLight.color.rgb * finalColor;
+				}
+				// Main Light Lambert Only
+				else if (_UseLambert == 1)
+				{
 					// Calculate non-ambient color (just color, texture, and main light contribution)
-					finalColor = nDotL * mainLight.color.rgb * albedo;
+					finalColor = nDotL * mainLight.color.rgb * finalColor;
+				}
+				// Main Light Shadows Only
+				else if (_UseShadows == 1)
+				{
+					float shadowAttenuation = lerp(1.0, mainLight.shadowAttenuation, _ShadowStrength);
+					shadowAttenuation = lerp(shadowAttenuation, 1.0, GetMainLightShadowFade(IN.positionWS));
+					shadowAttenuation = saturate(shadowAttenuation);
+
+					finalColor *= saturate(shadowAttenuation * nDotL);
+
+					// ^ Shadow Docs
+					// https://docs.unity.com/en-us/engine/6000.0/manual/materials-and-shaders/shaders/writing-custom-shaders-urp/use-built-in-shader-methods/shadows
 				}
 
-				if (_UseSpecular == 1)
+				if (_UseSpecular == 1 && nDotL > 0)
 				{
 					half3 lightDir = normalize(mainLight.direction);
 
@@ -222,37 +238,11 @@ Shader "Custom/Effects/BasicOutline"
 
 					half3 viewDir = normalize(IN.viewDirWS);
 					half specFactor = pow(saturate(dot(reflectDir, viewDir)), max(_Shininess, 1));
-					//half3 specular = _SpecColor.rgb * specFactor;
-					half3 specular = mainLight.color.rgb * specFactor; // I like using the light color instead :)
-
-					nDotL = ValidateNDotL(nDotL, normalWS, lightDir);
+					half3 specular = specFactor * mainLight.color.rgb * _SpecTint.rgb; // I like using the light's color, too :)
 
 					// Apply specular reflections to fragment color
 					// Found that without multiplying by nDotL, specular reflections would appear even on the back side of objects (where nDotL is negative)
-					finalColor += specular * nDotL;
-				}
-
-				if (_UseShadows == 1)
-				{
-					// Probably worse performance than per-vertex shadow coord calculation, but this should be more accurate and avoid the weird shadow rings with the per-vertex approach.
-					// I think this is because the vertex approach interpolates based on the current fragment? Or is literally just the same shadow coord for the entire triangle (still heavily inaccurate)
-					float4 shadowCoord = TransformWorldToShadowCoord(IN.positionWS);
-
-					// Populates light information from the shadow coordinates
-					mainLight = GetMainLight(shadowCoord);
-
-					nDotL = ValidateNDotL(nDotL, normalWS, mainLight.direction);
-
-					// Account for URP shadow fade
-					float shadowAttenuation = lerp(mainLight.shadowAttenuation, 1.0, GetMainLightShadowFade(IN.positionWS));
-
-					// Apply shadow strength
-					// Pretty sure it's correct for the main light shadow to be multiplied with the current color, but additional lights are added to the current color..?
-					// Also not sure if distance attenuation applies here, since it's likely a directional light
-					shadow += shadowAttenuation * mainLight.distanceAttenuation * nDotL;
-
-					// ^ Shadow Docs
-					// https://docs.unity.com/en-us/engine/6000.0/manual/materials-and-shaders/shaders/writing-custom-shaders-urp/use-built-in-shader-methods/shadows
+					finalColor += specular * nDotL * specMultiplier;
 				}
 
 				// Additional Lights
@@ -278,39 +268,41 @@ Shader "Custom/Effects/BasicOutline"
 
 						float dotProduct = saturate(dot(normalWS, light.direction));
 
-						// Lambert
-						if (_UseLambert)
+						// Calculate proper shadow attenuation
+						float shadowAttenuation = lerp(1.0, light.shadowAttenuation, _ShadowStrength);
+						shadowAttenuation = lerp(shadowAttenuation, 1.0, GetAdditionalLightShadowFade(IN.positionWS));
+						shadowAttenuation = saturate(shadowAttenuation);
+
+						// Lambert + shadows
+						if (_UseLambert == 1 && _UseShadows == 1)
 						{
-							finalColor += light.distanceAttenuation * dotProduct * light.color * albedo;
+							// Apply both lambert lighting AND shadows
+							// Calculation works better together rather than in separate operations
+							finalColor += light.distanceAttenuation * shadowAttenuation * dotProduct * light.color.rgb * albedo;
+						}
+						else if (_UseLambert == 1)
+						{
+							// Lambert lighting only
+							finalColor += dotProduct * light.distanceAttenuation * light.color.rgb * albedo;
+						}
+						else if (_UseShadows == 1)
+						{
+							// Shadow darkening only
+							// Haven't thought about this too much, so likely not physically accurate, but looks good enough for our scene
+							finalColor *= lerp(1.0, shadowAttenuation, light.distanceAttenuation);
 						}
 
 						// Specular
-						if (_UseSpecular && light.shadowAttenuation > 0.0)
+						if (_UseSpecular == 1 && light.shadowAttenuation > 0.0)
 						{
 							half3 viewDir = GetWorldSpaceNormalizeViewDir(IN.positionWS);
 							half3 reflectDir = reflect(-light.direction, normalWS);
 							half specValue = pow(saturate(dot(reflectDir, viewDir)), max(_Shininess, 1));
-							finalColor += specValue * light.color.rgb * light.shadowAttenuation * light.distanceAttenuation; // No specular if covered in shadow (though maybe could add multiply by like 0.25 if so to fake indirect lighting?)
-						}
-
-						// Shadows
-						if (_UseShadows == 1)
-						{
-							// Apply shadow fade (since I don't believe it's calculated automatically in GetAdditionalLight)
-							float shadowAttenuation = lerp(light.shadowAttenuation, 1.0, GetAdditionalLightShadowFade(IN.positionWS));
-
-							// Source:
-							// https://github.com/Unity-Technologies/Graphics/blob/master/Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl
-							// ^ took way too long to find radiance formula, but at least I now know how useful the URP source code is.
-							shadow += shadowAttenuation * light.distanceAttenuation * dotProduct;
+							finalColor += specValue * light.color.rgb * light.shadowAttenuation * light.distanceAttenuation * specMultiplier; // No specular if covered in shadow (though maybe could add multiply by like 0.25 if so to fake indirect lighting?)
 						}
 
 					LIGHT_LOOP_END
 				}
-
-				// Apply shadows to final color
-				//finalColor *= lerp(1.0, shadow, _ShadowStrength);
-				if (_UseShadows == 1) finalColor *= saturate(lerp(1.0, shadow, _ShadowStrength));
 
 				// Applied after Lambert and shadow calculations since ambient lighting happens regardless
 				if (_UseAmbient == 1)
