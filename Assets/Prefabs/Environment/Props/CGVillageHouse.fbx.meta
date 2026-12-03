@@ -7,6 +7,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: House Structure
+    second: {fileID: 2100000, guid: 622f297a33d9a7b419f95af81410364e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Village House
     second: {fileID: 2100000, guid: 922e3486f2ffb5c4fadb727366e9cd14, type: 2}
   materials:
