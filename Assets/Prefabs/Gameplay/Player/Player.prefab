@@ -905,6 +905,7 @@ GameObject:
   - component: {fileID: 2567808555131634288}
   - component: {fileID: 8936942624131408989}
   - component: {fileID: 5760327913471219515}
+  - component: {fileID: 7643051922438840104}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -968,7 +969,7 @@ Camera:
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
-    m_Bits: 951
+    m_Bits: 4294967295
   m_RenderingPath: -1
   m_TargetTexture: {fileID: 0}
   m_TargetDisplay: 0
@@ -1049,6 +1050,25 @@ MonoBehaviour:
   maxLookAngle: 90
   cam: {fileID: 8593233904209397786}
   playerBody: {fileID: 7664288705309436766}
+--- !u!114 &7643051922438840104
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1787723729550970313}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e970f446c9f278c489c06bdddd324423, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FirstPersonItemLag
+  followParent: 1
+  interpolationMode: 0
+  target: {fileID: 2232987169612784234}
+  lerpSpeed: 5
+  positionSmoothConfig:
+    SmoothTime: 0.03
+    MaxSmoothSpeed: Infinity
 --- !u!1 &2648874955039985588
 GameObject:
   m_ObjectHideFlags: 0
@@ -2061,27 +2081,27 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 83dc986b7f14ba34ba20e1b79c9544ff, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.8
+      value: 0.6
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 83dc986b7f14ba34ba20e1b79c9544ff, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.8
+      value: 0.6
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 83dc986b7f14ba34ba20e1b79c9544ff, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.8
+      value: 0.6
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 83dc986b7f14ba34ba20e1b79c9544ff, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.523
+      value: 0.493
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 83dc986b7f14ba34ba20e1b79c9544ff, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.82
+      value: -0.585
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 83dc986b7f14ba34ba20e1b79c9544ff, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0.964
+      value: 0.738
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 83dc986b7f14ba34ba20e1b79c9544ff, type: 3}
       propertyPath: m_LocalRotation.w
