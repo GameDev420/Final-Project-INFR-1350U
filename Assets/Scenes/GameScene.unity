@@ -25129,7 +25129,7 @@ Light:
   serializedVersion: 12
   m_Type: 1
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_Intensity: 0
+  m_Intensity: 0.5
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -121158,26 +121158,6 @@ PrefabInstance:
     - target: {fileID: 894635643538758886, guid: 59df0105e4baac74eac229cd3009e051, type: 3}
       propertyPath: m_Name
       value: Player
-      objectReference: {fileID: 0}
-    - target: {fileID: 4125465435449821833, guid: 59df0105e4baac74eac229cd3009e051, type: 3}
-      propertyPath: positionKD
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 4125465435449821833, guid: 59df0105e4baac74eac229cd3009e051, type: 3}
-      propertyPath: positionKP
-      value: 14
-      objectReference: {fileID: 0}
-    - target: {fileID: 4125465435449821833, guid: 59df0105e4baac74eac229cd3009e051, type: 3}
-      propertyPath: rotationKD
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 4125465435449821833, guid: 59df0105e4baac74eac229cd3009e051, type: 3}
-      propertyPath: rotationKP
-      value: 14
-      objectReference: {fileID: 0}
-    - target: {fileID: 4125465435449821833, guid: 59df0105e4baac74eac229cd3009e051, type: 3}
-      propertyPath: throwVelocityMultiplier
-      value: 0.65
       objectReference: {fileID: 0}
     - target: {fileID: 7664288705309436766, guid: 59df0105e4baac74eac229cd3009e051, type: 3}
       propertyPath: m_LocalPosition.x
