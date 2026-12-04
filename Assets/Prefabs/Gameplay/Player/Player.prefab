@@ -647,6 +647,38 @@ MonoBehaviour:
         m_CallState: 2
     m_ActionId: 9ad00375-a7c9-4f8d-935f-773eb75b23ce
     m_ActionName: 'Player/LUTToggle4[/Keyboard/ctrl,/Keyboard/4,/Keyboard/alt,/Keyboard/shift]'
+  - m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 955340878513658030}
+        m_TargetAssemblyTypeName: LUTSwitcher, Assembly-CSharp
+        m_MethodName: SwitchLUT
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+    m_ActionId: ff1f9c48-1557-4069-a04d-823bcf868194
+    m_ActionName: 'Player/LUTToggle5[/Keyboard/ctrl,/Keyboard/5,/Keyboard/alt,/Keyboard/shift]'
+  - m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 6608799427081969346}
+        m_TargetAssemblyTypeName: LightingModelNotifier, Assembly-CSharp
+        m_MethodName: ToggleFloat
+        m_Mode: 3
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 7
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+    m_ActionId: b7b21530-8b66-4abf-b175-bd613566b305
+    m_ActionName: 'Player/LightingToggle08[/Keyboard/8]'
   m_NeverAutoSwitchControlSchemes: 0
   m_DefaultControlScheme: 
   m_DefaultActionMap: Player
@@ -1062,7 +1094,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e970f446c9f278c489c06bdddd324423, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FirstPersonItemLag
-  followParent: 1
   interpolationMode: 0
   target: {fileID: 2232987169612784234}
   lerpSpeed: 5
@@ -2068,9 +2099,11 @@ MonoBehaviour:
   LUTCamera: {fileID: 8059599712156248899}
   screenOverlayImage: {fileID: 6162425736993384115}
   LUTMaterials:
+  - {fileID: 2100000, guid: 29bb4f8b4a5ba77429ac031dd8ecf072, type: 2}
+  - {fileID: 2100000, guid: e76e5db379952b64fb700305fdab0823, type: 2}
   - {fileID: 2100000, guid: 7cbe59262116b894899d62e621033395, type: 2}
   - {fileID: 2100000, guid: 552a33633a941474ca3a46f5c551ddc8, type: 2}
-  - {fileID: 2100000, guid: e76e5db379952b64fb700305fdab0823, type: 2}
+  urpLUTEnabled: 010100
 --- !u!1001 &1835094263453123969
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2135,6 +2168,10 @@ PrefabInstance:
       propertyPath: m_ConstrainProportionsScale
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: -4157524182732408741, guid: 83dc986b7f14ba34ba20e1b79c9544ff, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 8d9efc55af64f9448a783f8d60a69515, type: 2}
     - target: {fileID: -259972160606440404, guid: 83dc986b7f14ba34ba20e1b79c9544ff, type: 3}
       propertyPath: m_Layer
       value: 10
@@ -2151,6 +2188,10 @@ PrefabInstance:
       propertyPath: m_Layer
       value: 10
       objectReference: {fileID: 0}
+    - target: {fileID: 8032750206264916975, guid: 83dc986b7f14ba34ba20e1b79c9544ff, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 8d9efc55af64f9448a783f8d60a69515, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

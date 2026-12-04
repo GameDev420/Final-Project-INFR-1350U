@@ -623,6 +623,22 @@ PrefabInstance:
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
       value: UnityEngine.Object, UnityEngine
       objectReference: {fileID: 0}
+    - target: {fileID: 3282404440581737151, guid: f20f3970c94e84a46ad3c08379e8694e, type: 3}
+      propertyPath: m_Color.a
+      value: 0.38039216
+      objectReference: {fileID: 0}
+    - target: {fileID: 3282404440581737151, guid: f20f3970c94e84a46ad3c08379e8694e, type: 3}
+      propertyPath: m_Color.b
+      value: 0.7019608
+      objectReference: {fileID: 0}
+    - target: {fileID: 3282404440581737151, guid: f20f3970c94e84a46ad3c08379e8694e, type: 3}
+      propertyPath: m_Color.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3282404440581737151, guid: f20f3970c94e84a46ad3c08379e8694e, type: 3}
+      propertyPath: m_Color.r
+      value: 0.5254902
+      objectReference: {fileID: 0}
     - target: {fileID: 4043272263230145929, guid: f20f3970c94e84a46ad3c08379e8694e, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
       value: 1
@@ -751,8 +767,18 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7044894097469317778, guid: f20f3970c94e84a46ad3c08379e8694e, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7044894097469317778, guid: f20f3970c94e84a46ad3c08379e8694e, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -243
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: 6308880631327496318, guid: f20f3970c94e84a46ad3c08379e8694e, type: 3}
+    - {fileID: 6613911985261576586, guid: f20f3970c94e84a46ad3c08379e8694e, type: 3}
     m_AddedGameObjects: []
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 4906575020038145009, guid: f20f3970c94e84a46ad3c08379e8694e, type: 3}

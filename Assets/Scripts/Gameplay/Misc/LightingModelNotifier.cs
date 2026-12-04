@@ -94,7 +94,6 @@ public class LightingModelNotifier : MonoBehaviour
 
 
     // Only use as a last resort - not dangerous, just not ideal
-    [ContextMenu("Reset to Shader Global Defaults")]
 #if UNITY_EDITOR
     [UnityEditor.InitializeOnLoadMethod]
 #endif

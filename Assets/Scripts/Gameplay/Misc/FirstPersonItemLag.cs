@@ -42,10 +42,12 @@ public class FirstPersonItemLag : MonoBehaviour
         initPosOffset = target.position - transform.position;
     }
 
-    void Update()
+    void LateUpdate()
     {
+        // I'm too tired to figure this out
         var targetDelta = target.position - prevTargetPos;
         var worldTarget = transform.TransformPoint(initPosOffset) - targetDelta;
+        //var worldTarget = transform.TransformPoint(initPosOffset);
 
         switch (interpolationMode)
         {
@@ -54,10 +56,10 @@ public class FirstPersonItemLag : MonoBehaviour
                 smoothedPosition.TargetValue = worldTarget;
                 smoothedPosition.Smooth(Time.deltaTime);
 
-                target.position = smoothedPosition.SmoothedValue = smoothedPosition.SmoothedValue + targetDelta;
+                target.position = smoothedPosition.SmoothedValue = smoothedPosition.SmoothedValue;
                 break;
             case InterpolationMode.Linear:
-                target.position = Vector3.Lerp(target.position, worldTarget, lerpSpeed * Time.deltaTime) + targetDelta;
+                target.position = Vector3.Lerp(target.position, worldTarget, lerpSpeed * Time.deltaTime);
                 break;
         }
 

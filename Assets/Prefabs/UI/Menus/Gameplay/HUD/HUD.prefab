@@ -250,11 +250,13 @@ MonoBehaviour:
     1 - Default
 
     2 -
-    Farm
+    Cool
 
-    3 - Fog
+    3 - Monochrome
 
-    4 - Monochrome</size>'
+    3 - Hue Shift #1
+
+    4 - Hue Shift  #2</size>'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8e72fdaef2d8ac542a49281aa669c889, type: 2}
   m_sharedMaterial: {fileID: 5993636373020757793, guid: 8e72fdaef2d8ac542a49281aa669c889, type: 2}
@@ -398,11 +400,13 @@ MonoBehaviour:
     1 - Default
 
     2 -
-    Farm
+    Cool
 
-    3 - Fog
+    3 - Monochrome
 
-    4 - Monochrome</size>'
+    3 - Hue Shift #1
+
+    4 - Hue Shift  #2</size>'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8e72fdaef2d8ac542a49281aa669c889, type: 2}
   m_sharedMaterial: {fileID: 5993636373020757793, guid: 8e72fdaef2d8ac542a49281aa669c889, type: 2}

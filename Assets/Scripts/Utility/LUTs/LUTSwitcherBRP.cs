@@ -19,6 +19,7 @@ public class LUTSwitcher : MonoBehaviour
     [SerializeField] Image screenOverlayImage;
     [SerializeField] Material[] LUTMaterials;
     // ^ yes I am aware we should only use one material and change the texture/settings, but this is easier if we change the shader's variables later.
+    [SerializeField] bool[] urpLUTEnabled;
     
     Volume postProcessing;
 
@@ -74,6 +75,12 @@ public class LUTSwitcher : MonoBehaviour
             mainOutputCam.targetTexture = firstPersonCamera.targetTexture = null;
             LUTCamera.gameObject.SetActive(false);
 
+            if (postProcessing != null && postProcessing.profile != null && postProcessing.profile.TryGet(out ColorLookup lookup))
+            {
+                lookup.active = false;
+                lookup.Release();
+            }
+
             if (disablePostProcessing) firstPersonCamera.GetUniversalAdditionalCameraData().renderPostProcessing = true;
         }
         // Otherwise apply the LUT material
@@ -81,16 +88,50 @@ public class LUTSwitcher : MonoBehaviour
         {
             if (screenOverlayImage != null)
             {
-                screenOverlayImage.material = LUTMaterials[ReserveZeroIndexForNoLUT ? index - 1 : index];
-                if (!screenOverlayImage.enabled) screenOverlayImage.enabled = true;
+                if (screenOverlayImage.enabled) screenOverlayImage.enabled = false;
+                screenOverlayImage.material = null;
             }
 
-            if (disablePostProcessing && postProcessing != null) postProcessing.enabled = false;
-            
-            mainOutputCam.targetTexture = firstPersonCamera.targetTexture = mainCamOutputTex;
-            LUTCamera.gameObject.SetActive(true);
+            if (disablePostProcessing && postProcessing != null) postProcessing.enabled = true;
+            mainOutputCam.targetTexture = firstPersonCamera.targetTexture = null;
+            LUTCamera.gameObject.SetActive(false);
 
-            if (disablePostProcessing) firstPersonCamera.GetUniversalAdditionalCameraData().renderPostProcessing = false;
+            // Apply LUT via URP Volume
+            if (urpLUTEnabled[ReserveZeroIndexForNoLUT ? index - 1 : index])
+            {
+                firstPersonCamera.GetUniversalAdditionalCameraData().renderPostProcessing = true;
+                if (postProcessing != null && postProcessing.profile != null && postProcessing.profile.TryGet(out ColorLookup lookup))
+                {
+                    var mat = LUTMaterials[ReserveZeroIndexForNoLUT ? index - 1 : index];
+                    lookup.texture.value = mat.GetTexture("_LUT");
+                    lookup.contribution.value = mat.GetFloat("_Contribution");
+                    lookup.active = true;
+
+                    lookup.SetAllOverridesTo(true);
+                }
+            }
+            // Apply LUT through shader/material implementation
+            else
+            {
+                if (screenOverlayImage != null)
+                {
+                    screenOverlayImage.material = LUTMaterials[ReserveZeroIndexForNoLUT ? index - 1 : index];
+                    if (!screenOverlayImage.enabled) screenOverlayImage.enabled = true;
+                }
+
+                if (disablePostProcessing && postProcessing != null) postProcessing.enabled = false;
+
+                mainOutputCam.targetTexture = firstPersonCamera.targetTexture = mainCamOutputTex;
+                LUTCamera.gameObject.SetActive(true);
+
+                if (postProcessing != null && postProcessing.profile != null && postProcessing.profile.TryGet(out ColorLookup lookup))
+                {
+                    lookup.active = false;
+                    lookup.Release();
+                }
+
+                if (disablePostProcessing) firstPersonCamera.GetUniversalAdditionalCameraData().renderPostProcessing = false;
+            }
         }
     }
 }
