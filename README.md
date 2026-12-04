@@ -18,6 +18,10 @@ Marc Montagnese:
 - Glass
 - Decal
 
+# Proposal
+Link to proposal:
+[https://docs.google.com/document/d/1m8I7wIQMOZIZPgxBiW34AmUMOmYRjqXG2g7gvlsrP-0/edit?usp=sharing](url)
+
 # Progression
 Explanation:
 So far, we've implemented and shipped shaders for water and rim lighting in the build, and have more for toon lighting and PBR in the works.
@@ -33,10 +37,6 @@ Progression Video:
 
 Reflection Document:
 [https://docs.google.com/document/d/1yLqOTqad9ZAc6U67J6ddWtjOBF9d4Oyz-1ty_vcrWvc/edit?usp=sharing](url)
-
-# Proposal
-Link to proposal:
-[https://docs.google.com/document/d/1m8I7wIQMOZIZPgxBiW34AmUMOmYRjqXG2g7gvlsrP-0/edit?usp=sharing](url)
 
 # Explanations
 **Lighting**: 
@@ -59,14 +59,11 @@ Throughout this process, we also learned about some helpful shadow caster functi
 Our implementation relies on several Unity functions and shader includes, and follows a standard procedure for applying fog using the Lighting window’s configuration. We found this to be a simple, effective, and well-documented approach to make distant objects appear more natural and provide a better sense of depth to the image output. This was more of a secondary addition rather than a main feature, otherwise we would have at least attempted a custom solution.
 
 **Additional Lights**:
-
+This was particularly difficult to implement due to how obscure and foreign it felt from regular programming. As alluded to in the shadows section, the actual math being calculating lighting and shadows was also difficult to wrap our heads around, but we’re proud of what we were able to accomplish. For reference, our additional light implementation only supports lambert-style illumination, shadows, and specular highlights, which we believe was sufficient for our scene while being a considerable technical feat at this stage.
+* Note that our implementation likely only works with Forward rendering
 
 **Terrain**:
 After adding the lighting toggles, terrain was the only object that it seemingly could not work for. However, research revealed a viable workaround after a bit of trial-and-error that allowed us to create a custom unlit terrain shader using Shader Graph. While not recommended, setting the terrain shader to be unlit circumvented Unity’s default lighting implementation, but also removed access to useful nodes such as Terrain Texture. Thus, the workaround suggested we create variables with identical names to those used by terrain shaders under the hood which will be populated when rendering. This worked surprisingly well once we found the correct reference names and data types, namely _Control for the splatmap, _DiffuseX for the base texture, _DiffuseRemapScaleX for the color tint and so on, where X represents the terrain layer index. We had already made a custom HLSL lighting function for the grass Shader Graph, so most of the work was from texture sampling and calculating inputs, which we would have needed to do for a lit terrain shader anyway.
-
-
-Screenshot of our terrain Shader Graph
-
 
 **Toggles**:
 Implementing toggles for various lighting features was fairly straightforward once we understood how toggles are handled in shaders. Our original plan was to create several shader features to easily and efficiently switch between at runtime. By the fifth toggle, however, we quickly identified the scalability problems associated with them, and thus switched to standard toggles. While running around a dozen ‘if’ statements per-fragment is less than ideal, we thought it would be preferred and better practice given we did not know how many toggles were going to be added at the time, which could easily turn into hundreds or thousands of shader variants if left unchecked. We are still unsure whether 256 shader variants would have been more optimal for our purposes instead of computing ~25 million comparisons per frame, but we conceptually understand the pros and cons of both approaches regardless.
@@ -76,11 +73,12 @@ The clouds in our project use a modified version of an online tutorial (linked i
 It is also important to note that we set cloud particles to render a quad instead of a mesh for ease of use and improved baseline performance. Our decision to make planar clouds locked facing the negative Y-axis was primarily due to concerns regarding how billboard and ‘look at’ particles behave in Unity. We quickly noticed how they appear to rotate on the local Z-axis based on camera rotation, which would be fine if clouds rotated more in the real world. However, even when set to only look at the camera’s position, camera rotation still plays a noticeable role in how it is calculated. While this decision somewhat jeopardizes the lighting aspect of our clouds, we believe the trade-off was worth it for consistent, slow-moving clouds that feel grounded in the game world rather than being blatantly ‘fake’.
 
 **Water**:
+We are quite pleased with our water shader after weeks of debating visual styles, contemplating and researching techniques, and generally continuing to iterate on it. While time-consuming, the results mostly speak for themselves - it features noise-based ripples, vertex manipulation for wave-like motion, custom normals, distortion, transparency, and even depth-based coloring (depth fade). As shown below, these are achieved from a combination of procedural noise generation with time, color and depth buffer sampling, and even bump mapping via noise. While using realistic normal maps, higher reflection intensity, and color gradient detail would look more lifelike, the intention behind using such primitive sources was to ensure cohesion with the rest of the stylized scene.
 
 <img width="956" height="524" alt="Screenshot 2026-12-04 122315" src="https://github.com/user-attachments/assets/031e56ca-c4d4-4fa5-9b52-d834e714b921" />
 
 **Glass + Decal**:
-Surprisingly, our glass shader was one of the longest to make due to evolving opinions, thoughts, and ideas. Unlike the water shader which progressed smoothly, we essentially scrapped one of our glass shaders and started from scratch.
+Surprisingly, our glass shader was one of the longest to make due to evolving opinions, thoughts, and ideas. Unlike the water shader which progressed smoothly, we essentially scrapped one of our glass shaders and started from scratch. This new shader in question was built with decals in mind from its inception as we wanted windows to be partially broken for worldbuilding purposes. While some of its features were not fully utilized in our scene, the shader itself supports varying levels of procedural normal generation and refraction.
 
 **Outline**:
 We have used the hull inversion technique for this due to its simplicity and easy to experiment with. Little did we know it does not look the best with cylinders, which is the only mesh we wanted to use it for. In terms of technical complexity, it is identical to the custom lit shader we made but with an additional pass to extrude vertices for the outline. We also included the ability for outlines to be affected by fog, though this is obviously pretty niche and is not needed in our game (mostly created for fun/practice).
@@ -89,15 +87,10 @@ We have used the hull inversion technique for this due to its simplicity and eas
 Our transparency shader is based on that shown in class, but altered to suit our purpose as a tree LOD. More specifically, we added environmental fog and the ability to receive necessary lighting toggles. Fog was a priority for this shader due to its use as primarily a background element, which fog enhances. One of the main affordances of LODs is their ability to blend in with elements at far distances, thus making it a worthy endeavor despite the small performance cost. In conjunction with Unity’s LOD system, we were able to heavily optimize the rendering load with ease while not compromising noticeable visual fidelity (in theory - we have not consulted the profiler yet, but 86 triangles filled with lit fragments seems an awful lot more than two unlit triangles, especially if we added more detailed meshes).
 
 **Grass**:
-
+The grass in our scene uses a custom shader to facilitate specific vertex manipulation on a semi-transparent quad to give the illusion of grass waving in the wind. Like many similar effects, we utilized procedural noise for randomness while maintaining a high degree of control over wind speed and intensity. Additionally, grass color is also fully determined by the shader. We started with the base albedo coloring, which is determined by the vertex position calculated earlier in the pipeline, lerping between two flat colors to suit our low-poly visuals, but added our custom lighting solution later, as well. Doing so used the same custom function as our custom terrain lit shader, allowing grass to support toggleable shadows, Lambertian lighting, additional lights, specular reflections (although they are disabled for stylistic purposes), and more while keeping the desired wind and coloring intact. We did have to make a few adjustments to account for the main lighting contribution, namely how much the N⋅L calculation played a factor in determining illumination, but solved this using basic interpolation blending, which is also customizable on a per-material basis.
 
 **Torch Fire**:
 There are three primary components to creating the torch effect seen above: ember particles, translucency, and a light source. We had originally intended to create two separate particle types representing the flame and embers individually, but replaced it with a light source for simplicity in terms of both visual aesthetic and implementation (i.e. instead of making/finding textures). Said light also flickers in intensity based on noise through gameplay code as well as real-time shadows which are supported by the custom shaders of surrounding objects. Conversely, the embers and translucency/heat effects were both created with a combination of VFX Graph and Shader Graph. The former essentially raises the particle performance as it runs on the GPU, while we use the latter to enhance these particles. Specifically, the ember shader samples the color buffer at each fragment’s position with a hint of noise so it looks slightly warped. Combine that with an intense red-orange color, a simple oval-like alpha mask, and basic upward gravity movements in VFX Graph, and it begins to look convincing for our visual style. Another benefit comes from easily changing shader variables based on particle state, namely increasing transparency over time to give the impression they are fading out. In a similar vein, we created separate shader and VFX graphs for translucent particles to convey the immense heat being emitted. They function identically to the embers aside from redundant features such as tint being omitted, thus rendering them as see-through distortions (fake translucency). Our rationale for this stemmed from individualized customization to ensure it suits En-Tree-Preneur stylistically while remaining relatively quick and easy to iterate upon. Little did we know at the time they could have shared most, if not all, functionality in a single shader and VFX graph pair. The only problem to our knowledge is that clouds do not appear distorted when looking through translucent areas, but this is only slightly noticeable when standing directly beside the torch. It still looks better than clouds not being included in the color buffer sample, which we fixed by decreasing the render queue of these particles.
-
-
-Close up of an ember particle in-engine | Ember VFX Graph
-
-Ember Shader Graph
 
 **Underwater Filter**:
 This one is pretty simple - just a basic procedural noise overlay with parameters for coloring and noise configuration. It uses Shader Graph’s Voronoi node with a continually moving angle offset, giving the impression of being underwater. While not the most influential, we believe it serves as a nice touch of polish should users choose to venture outside the village. What is unique would be that it is one of our only custom screen-space effects.
@@ -106,15 +99,15 @@ This one is pretty simple - just a basic procedural noise overlay with parameter
 We initially implemented color grading following that which was taught in class, but with our own lookup textures. However, after some research and trial-and-error, we came to understand that the example approach is specific to the built-in render pipeline, hence why we were not getting the desired result. Finding a replacement method for the OnRenderImage method from BRP was pretty simple with some research as we were already familiar with renderer feature basics using Shader Graph. Actually replicating logic from the example into URPs API is a completely different story. As such, we settled with the color grading post processing feature built into URP, which may have been the intended approach anyway. We still included one of our three custom LUTs (monochrome) using the shader and camera script approach as it was the best looking of the three with that implementation, and we were unsure whether to prioritize accurate and appealing looks or custom shaders for this feature in particular.
 
 # References
-UsefulUtils (by Digital Opus/Ian Deane)
+UsefulUtils (by Digital Opus/Ian Deane at [https://digitalopus.ca/site/controlling-objects-with-forces-and-torques-part-2/](url) and [https://github.com/Phong13/UsefulUtils](url))
 From this library, we specifically only leveraged the “SPDControllerV2.cs” file to make gameplay feel smoother and more polished than our original clunky implementation. Not that it was a seamless ‘plug-and-play’ solution - it took a bit of ingenuity to get it working as intended, namely in regards to this tool outputting force and torque instead of direct velocities. The example video from Digital Opus and our replication of it feels heavily reminiscent of Boneworks physics, which set a benchmark for the kind of fun we aimed to achieve in our interactive scene. Due to the mathematical nature of the code used, we were unable to create direct contributions to it. However, we did create a separate script that takes their functions and applies it to a general rigidbody-and-target setup with several algorithmic physics parameters, helping determine what values are needed for the desired result. For instance, this script could even be used to replicate the example quaternion example shown in the article without touching a single line of code.
 
-Noise Generator (by Bubblebird Studio)
+Noise Generator (by Bubblebird Studio at [https://noisegen.bubblebirdstudio.com/](url))
 We used this program to generate high quality, pre-processed noise textures for our clouds in particular. It appeared to be the most straightforward while having sufficient configuration parameters, namely resolution and octaves, which could degrade performance if being calculated at runtime with higher values.
 
-Normal Map Online (by Christian Petry)
+Normal Map Online (by Christian Petry at [https://cpetry.github.io/NormalMap-Online/](url))
 This online normal map generator was used to convert a generated noise texture to a full normal map. In hindsight, we likely could have used the noise as a bump map instead of creating a somewhat inaccurate normal map, but it made more sense at the time due to how often we considered normals when writing shaders.
 
-Cloud large resolution 3159x1717 PNG picture (https://pngimg.com/image/112271)
+Cloud large resolution 3159x1717 PNG picture ([https://pngimg.com/image/112271](url))
 Simply put, our main reason for using a third-party cloud texture is the additional effects we could perform with a more detailed texture than we could create. Prior to finding this, we had already made several primitive cloud textures consisting of semi-transparent ellipses and, while the results were appealing for our stylized graphics, they did not use custom shaders in any meaningful fashion. With a realistic cloud texture we were able to tone down the realism via exaggerated lighting and bloom, transparency, and alpha clipping, which would have been incredibly difficult to replicate ourselves considering none of us are dedicated 2D artists.
-	In terms of legal usage, this texture was founded under the CC BY-NC 4.0 license, which can be accessed via https://creativecommons.org/licenses/by-nc/4.0/deed.en. The website domain also seemed to be reputable in terms of website lifetime, albeit infested with ads. Unfortunately, their search feature does not filter based on file names, but rather keywords. That being said, at least searching the title on Google immediately brings the correct result, so it should suffice.
+	In terms of legal usage, this texture was founded under the CC BY-NC 4.0 license, which can be accessed via [https://creativecommons.org/licenses/by-nc/4.0/deed.en](url). The website domain also seemed to be reputable in terms of website lifetime, albeit infested with ads. Unfortunately, their search feature does not filter based on file names, but rather keywords. That being said, at least searching the title on Google immediately brings the correct result, so it should suffice.
