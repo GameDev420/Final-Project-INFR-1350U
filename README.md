@@ -160,28 +160,78 @@ This one is pretty simple - just a basic procedural noise overlay with parameter
 
 We initially implemented color grading following that which was taught in class, but with our own lookup textures. However, after some research and trial-and-error, we came to understand that the example approach is specific to the built-in render pipeline, hence why we were not getting the desired result. Finding a replacement method for the OnRenderImage method from BRP was pretty simple with some research as we were already familiar with renderer feature basics using Shader Graph. Actually replicating logic from the example into URPs API is a completely different story. As such, we settled with the color grading post processing feature built into URP, which may have been the intended approach anyway. We still included one of our three custom LUTs (monochrome) using the shader and camera script approach as it was the best looking of the three with that implementation, and we were unsure whether to prioritize accurate and appealing looks or custom shaders for this feature in particular.
 
-# References
-
+# Third Party
+</div>
 UsefulUtils (by Digital Opus/Ian Deane at [https://digitalopus.ca/site/controlling-objects-with-forces-and-torques-part-2/](url) and [https://github.com/Phong13/UsefulUtils](url))
 
+<div align="justify">
+  
 From this library, we specifically only leveraged the “SPDControllerV2.cs” ([https://github.com/Phong13/UsefulUtils/blob/main/digitalopus/Physics/Kinematics/SPDControllerV2.cs](url)) file to make gameplay feel smoother and more polished than our original clunky implementation. Not that it was a seamless ‘plug-and-play’ solution - it took a bit of ingenuity to get it working as intended, namely in regards to this tool outputting force and torque instead of direct velocities. The example video from Digital Opus and our replication of it feels heavily reminiscent of Boneworks physics, which set a benchmark for the kind of fun we aimed to achieve in our interactive scene. Due to the mathematical nature of the code used, we were unable to create direct contributions to it. However, we did create a separate script that takes their functions and applies it to a general rigidbody-and-target setup with several algorithmic physics parameters, helping determine what values are needed for the desired result. For instance, this script could even be used to replicate the example quaternion example shown in the article without touching a single line of code.
 
-
+</div>
 Noise Generator (by Bubblebird Studio at [https://noisegen.bubblebirdstudio.com/](url))
+
+<div align="justify">
 
 We used this program to generate high quality, pre-processed noise textures for our clouds in particular. It appeared to be the most straightforward while having sufficient configuration parameters, namely resolution and octaves, which could degrade performance if being calculated at runtime with higher values.
 
-
+</div>
 Normal Map Online (by Christian Petry at [https://cpetry.github.io/NormalMap-Online/](url))
-
+<div align="justify">
 
 This online normal map generator was used to convert a generated noise texture to a full normal map. In hindsight, we likely could have used the noise as a bump map instead of creating a somewhat inaccurate normal map, but it made more sense at the time due to how often we considered normals when writing shaders.
 
-
+</div>
 Cloud large resolution 3159x1717 PNG picture ([https://pngimg.com/image/112271](url))
+
+<div align="justify">
 
 Simply put, our main reason for using a third-party cloud texture is the additional effects we could perform with a more detailed texture than we could create. Prior to finding this, we had already made several primitive cloud textures consisting of semi-transparent ellipses and, while the results were appealing for our stylized graphics, they did not use custom shaders in any meaningful fashion. With a realistic cloud texture we were able to tone down the realism via exaggerated lighting and bloom, transparency, and alpha clipping, which would have been incredibly difficult to replicate ourselves considering none of us are dedicated 2D artists.
 
 In terms of legal usage, this texture was founded under the CC BY-NC 4.0 license, which can be accessed via [https://creativecommons.org/licenses/by-nc/4.0/deed.en](url). The website domain also seemed to be reputable in terms of website lifetime, albeit infested with ads. Unfortunately, their search feature does not filter based on file names, but rather keywords. That being said, at least searching the title on Google immediately brings the correct result, so it should suffice.
 
 </div>
+# Documents and Videos
+
+Google Doc - Contains proposal, progression reflection, explanations, and references
+
+[https://docs.google.com/document/d/1m8I7wIQMOZIZPgxBiW34AmUMOmYRjqXG2g7gvlsrP-0/edit?usp=sharing](url)
+
+Presentation Video:
+
+[https://youtu.be/XrDimksG_FI](url)
+
+OneDrive Folder (if anything else is inaccessible):
+
+https://ontariotechu-my.sharepoint.com/:f:/g/personal/christopher_mugford1_ontariotechu_net/IgDYd9wMWqjHQLv5sj_axGhBAfvMykpxrT0pV2jx7i-f_VQ?e=uJ2ZQ3
+
+# References
+Game Dev Box. (2022, October 2). Glass in Unity URP | Shader Graph [Video]. YouTube. [https://www.youtube.com/watch?v=Y_7I1xvfQn8 ](url)
+W9 Tut - SHADERGRAPH! (n.d.). Google Docs. [https://docs.google.com/presentation/d/18TXogZp4Kz0vvmxLBtuhBNH3p3UvzTPuFD99ZzTEODQ/edit?slide=id.p&pli=1#slide=id.p ](url)
+Josiah Cabral. (2026, November 20). Grass grass grass - Tutorial 10 - 2345U 2026 [Video]. YouTube. [https://www.youtube.com/watch?v=tOH3hWK_a_o ](url)
+Daniel Ilett. (2022, April 3). 10 shaders in 10 minutes - Unity Shader Graph [Video]. YouTube. [https://www.youtube.com/watch?v=vje0x1BNpp8 ](url)
+Unity Technologies. (2026). Render additional lights in a shader in URP. Unity Documentation. [https://docs.unity.com/en-us/engine/6000.0/manual/lighting-overview/lighting/custom-lighting/use-built-in-shader-methods-additional-lights-fplus](url)
+Unity Technologies. (2026, November 17). Shading models in URP. Unity Documentation.
+[https://docs.unity.com/en-us/engine/6000.7/manual/materials-and-shaders/built-in/shaders-in-universalrp/shading-model](url)
+Unity Technologies. (2026). Use shadows in a custom URP shader. Unity Documentation.
+[https://docs.unity.com/en-us/engine/6000.7/manual/materials-and-shaders/shaders/writing-custom-shaders-urp/use-built-in-shader-methods/shadows](url)
+Unity Technologies. (2026). Unity Graphics - Including Scriptable Render Pipeline (Commit 09e812d) [Computer software]. GitHub.
+[https://github.com/Unity-Technologies/Graphics](url)
+StayThirsty. (2025, September 25). How to get point light shadows working in custom URP HLSL shader? 6000.2.0f1 [Online forum post]. Unity Discussions. [https://discussions.unity.com/t/how-to-get-point-light-shadows-working-in-custom-urp-hlsl-shader-6000-2-0f1/1685050/1](url)
+Phantom_X. (2024, July 23). How to compute fog in HLSL on URP? [Online forum post]. Unity Discussions.
+[https://discussions.unity.com/t/how-to-compute-fog-in-hlsl-on-urp/943637/4](url)
+PylonCrow. (2026, May 3). URP Custom Lighting Shadows not working with cascades [Online forum post]. Unity Discussions. [https://discussions.unity.com/t/urp-custom-lighting-shadows-not-working-with-cascades/1718739](url)
+M21K. (2025, November 21). Vfx not spawning when set lifetime component is active with shader graph output [Online forum post]. Unity Discussions.
+[https://discussions.unity.com/t/vfx-not-spawning-when-set-lifetime-component-is-active-with-shader-graph-output/1696402](url)
+PaulDemeulenaere. (2025, January 2). Visual Effect Graph Shader Graph missing from Output 
+particle Unlit mesh [Online forum post]. Unity Discussions. [https://discussions.unity.com/t/visual-effect-graph-shader-graph-missing-from-output-particle-unlit-mesh/1577091/2](url)
+votizlov. (2023, June 16). Clouds from Genshin in Unity [Video]. YouTube. [https://www.youtube.com/watch?v=MqIJDxJVxTE](url)
+Bronson Zgeb. (2021, October 4). Custom Lighting in URP with Shader Graph. Bronson Zgeb. [https://www.bronsonzgeb.com/2021/10/04/custom-lighting-in-urp-with-shader-graph/](url)
+Warwlock. (2026, October 26). How to create an unlit terrain URP Shader [Online forum post]. Unity Discussions.
+[https://discussions.unity.com/t/how-to-create-an-unlit-terrain-urp-shader/1730870/5](url)
+Daniel Ilett. (2021, September 26). Decals & Stickers in Unity Shader Graph and URP [Video]. YouTube. [https://www.youtube.com/watch?v=f7iO9ernEmM ](url)
+Noise Generator - Bubblebird Studio. (n.d.). [https://noisegen.bubblebirdstudio.com/](url)
+Petry, C. (2014, June 28). NormalMap-Online. [https://cpetry.github.io/NormalMap-Online/](url)
+Controlling Objects with Forces and Torques II – Digital opus. (n.d.). [https://digitalopus.ca/site/controlling-objects-with-forces-and-torques-part-2/](url)
+Transparent PNG of Cloud large resolution 3159x1717 #112271 | PNGimg. (n.d.). [pngimg.com](url).
+[https://pngimg.com/image/112271](url)
