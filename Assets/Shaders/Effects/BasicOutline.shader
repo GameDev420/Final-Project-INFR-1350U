@@ -333,6 +333,81 @@ Shader "Custom/Effects/BasicOutline"
 			ENDHLSL
 		}
 
+		Pass
+		{
+			Name "ShadowCaster"
+			Tags { "LightMode" = "ShadowCaster" }
+
+			HLSLPROGRAM
+
+			#pragma vertex vertShadowCaster
+			#pragma fragment fragShadowCaster
+
+			// For the built-in render pipeline
+			//#pragma multi_compile_shadowcaster
+			
+			// URP shadow caster
+			#pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
+
+			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+			//#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
+
+			struct Attributes
+			{
+				float4 positionOS : POSITION;
+				float3 normalOS : NORMAL;
+			};
+
+			struct Varyings
+			{
+				float4 positionHCS : SV_POSITION;
+			};
+
+			// I believe these are automatically filled out by URP in the shadow caster pass.
+			float3 _LightDirection;
+			float3 _LightPosition;
+			
+			
+			Varyings vertShadowCaster(Attributes IN)
+			{
+				Varyings OUT;
+				
+				float3 positionWS = TransformObjectToWorld(IN.positionOS.xyz);
+
+				// Reference:
+				// https://discussions.unity.com/t/urp-custom-lighting-shadows-not-working-with-cascades/1718739/2
+
+				#if defined( _CASTING_PUNCTUAL_LIGHT_SHADOW)
+				// Calculate direction of additional lights
+				float3 lightDirectionWS = normalize(_LightPosition - positionWS);
+				#else
+				// Directional light
+				float3 lightDirectionWS = _LightDirection;
+				#endif
+
+				// Apply shadow bias according to light settings
+				positionWS = ApplyShadowBias
+				(
+					positionWS, // world space position
+					TransformObjectToWorldNormal(IN.normalOS), // world space normal
+					lightDirectionWS
+				);
+
+				OUT.positionHCS = TransformWorldToHClip(positionWS);
+				OUT.positionHCS = ApplyShadowClamping(OUT.positionHCS);
+
+				return OUT;
+			}
+
+			half4 fragShadowCaster(Varyings IN) : SV_Target
+			{
+				return half4(0, 0, 0, 1);
+			}
+
+			ENDHLSL
+		}
+
 		// OUTLINE PASS
 		Pass
 		{
@@ -389,8 +464,15 @@ Shader "Custom/Effects/BasicOutline"
 				
 				// Not the most robust solution; simply renders extrudes the vertex along its negative normal (behind the mesh)
 				// Should be fairly cheap for our game though, as only a couple of objects can have an outline at any given time
-				if (width > 1.0 && _UseOutline == 1)
-					OUT.positionHCS = TransformWorldToHClip(TransformObjectToWorld(IN.positionOS.xyz + normalize(IN.normalOS) * -width));
+				if (width > 0.0 && _UseOutline == 1)
+				{
+					// This works most of the time, but cylinders are a pain for the inverted hull method (I think it's called)
+					//OUT.positionHCS = TransformWorldToHClip(TransformObjectToWorld(IN.positionOS.xyz) + normalize(TransformObjectToWorldNormal(IN.normalOS)) * width);
+
+					// Last ditch effort to work with cylinder.
+					float3 customNormalDir = normalize(float3(IN.positionOS.x, 0.0, IN.positionOS.z));
+					OUT.positionHCS = TransformWorldToHClip(TransformObjectToWorld(IN.positionOS.xyz + customNormalDir * width));
+				}
 				else
 					OUT.positionHCS = TransformWorldToHClip(TransformObjectToWorld(IN.positionOS.xyz));
 

@@ -2409,6 +2409,22 @@ PrefabInstance:
       propertyPath: m_Name
       value: HUD
       objectReference: {fileID: 0}
+    - target: {fileID: 8131954776079490350, guid: b8349312d2446c74bb1e4c3e39aaf9dc, type: 3}
+      propertyPath: nameTexts.Array.size
+      value: 7
+      objectReference: {fileID: 0}
+    - target: {fileID: 8131954776079490350, guid: b8349312d2446c74bb1e4c3e39aaf9dc, type: 3}
+      propertyPath: nameTexts.Array.data[7].IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8131954776079490350, guid: b8349312d2446c74bb1e4c3e39aaf9dc, type: 3}
+      propertyPath: nameTexts.Array.data[7].ShaderFloatName
+      value: _UseOutline
+      objectReference: {fileID: 0}
+    - target: {fileID: 8131954776079490350, guid: b8349312d2446c74bb1e4c3e39aaf9dc, type: 3}
+      propertyPath: nameTexts.Array.data[7].ToggleDisplayName
+      value: Outlines
+      objectReference: {fileID: 0}
     - target: {fileID: 8272245668247819437, guid: b8349312d2446c74bb1e4c3e39aaf9dc, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
