@@ -39,59 +39,59 @@ Link to proposal:
 [https://docs.google.com/document/d/1m8I7wIQMOZIZPgxBiW34AmUMOmYRjqXG2g7gvlsrP-0/edit?usp=sharing](url)
 
 # Explanations
-Lighting: 
+**Lighting**: 
 For better control over what lighting features could be toggled, we opted to write a custom lit shader to satisfy our lighting needs while also getting experience in ShaderLab/HLSL. Using the in-class examples as a base, we researched and experimented with various formulas and Unity features to achieve our stylized look, modifying the course implementation for ambient lighting, specular reflections, and shadow casting and receiving. Furthermore, we added support for fog and additional lights that follow said toggles. Specific changes for each can be found below.
 
-Ambient:
+**Ambient**:
 The course implementation for ambient lighting simply multiplied each fragment’s final color by the sampled spherical harmonics, leading to complete darkness in shadowed areas (which is where it matters most!). After researching additional light shadows, we found that changing the formula to instead add the color sample multiplied by the base albedo yielded the desired look. This resulted in fragments not being hit by light to have some color, and could easily be changed in the Lighting panel in Unity.
 
-Specular:
+**Specular**:
 We made a minor adjustment to the specular formula so it considers the light’s color as well as a per-material tint. This tint is also set to be HDR, allowing more artistic flexibility when it comes to reflection intensity, especially paired with the specular exponent parameter (shininess) to control reflection size. We also multiplied the specular output by main and additional light sources’ shadow and distance attenuation values so reflections were less intense/invisible when in shadow or if the light is too far.
 
-Shadows:
+**Shadows**:
 Still unsure why, but the shadow receiving code in the course slides resulted in shadow circles appearing on surfaces relative to the camera’s position. Researching solutions online demonstrated solutions calculating shadow coordinates in the fragment shader (rather than per-vertex), which worked perfectly with a few adjustments. For instance, manually using the Light struct’s shadow and distance attenuation values was more intuitive and led us into finding functions for calculating distant shadow fade based on the render pipeline settings. It also entailed an excessive amount of trial-and-error, research, and logical reasoning regarding the operations for applying Lambert lighting and shadow information to the fragment cohesively in most scenarios. While Unity’s URP makes combining them very simple (just multiply albedo, N݀݀·L, light color, distance, and shadow factors for each light), calculating only one or the other based on the lighting toggles proved difficult. Particularly additional lights with only shadows enabled, for which we interpolate between each fragment’s shadow attenuation based on its distance to the light source, then multiply it by the final color. This has not been tested extensively and may not even work with overlapping lights should the final color be multiplied by zero. However, it suits the purpose of providing appealing and versatile lighting to our scene.
 
 Examples of shadow-only distance issue in our scene
 
 Throughout this process, we also learned about some helpful shadow caster functions, specifically ApplyShadowBias and ApplyShadowClamping to easily configure light biases and clipping planes in Unity and have them reflected in fragments. These are especially helpful with the terrain and shadows cast onto it due to using a minimal heightmap resolution to aid our low-poly visual style, which has contributed toward issues with shadow acne as it’s not the intended use case.
 
-Fog:
+**Fog**:
 Our implementation relies on several Unity functions and shader includes, and follows a standard procedure for applying fog using the Lighting window’s configuration. We found this to be a simple, effective, and well-documented approach to make distant objects appear more natural and provide a better sense of depth to the image output. This was more of a secondary addition rather than a main feature, otherwise we would have at least attempted a custom solution.
 
-Additional Lights:
+**Additional Lights**:
 
 
-Terrain:
+**Terrain**:
 After adding the lighting toggles, terrain was the only object that it seemingly could not work for. However, research revealed a viable workaround after a bit of trial-and-error that allowed us to create a custom unlit terrain shader using Shader Graph. While not recommended, setting the terrain shader to be unlit circumvented Unity’s default lighting implementation, but also removed access to useful nodes such as Terrain Texture. Thus, the workaround suggested we create variables with identical names to those used by terrain shaders under the hood which will be populated when rendering. This worked surprisingly well once we found the correct reference names and data types, namely _Control for the splatmap, _DiffuseX for the base texture, _DiffuseRemapScaleX for the color tint and so on, where X represents the terrain layer index. We had already made a custom HLSL lighting function for the grass Shader Graph, so most of the work was from texture sampling and calculating inputs, which we would have needed to do for a lit terrain shader anyway.
 
 
 Screenshot of our terrain Shader Graph
 
 
-Toggles:
+**Toggles**:
 Implementing toggles for various lighting features was fairly straightforward once we understood how toggles are handled in shaders. Our original plan was to create several shader features to easily and efficiently switch between at runtime. By the fifth toggle, however, we quickly identified the scalability problems associated with them, and thus switched to standard toggles. While running around a dozen ‘if’ statements per-fragment is less than ideal, we thought it would be preferred and better practice given we did not know how many toggles were going to be added at the time, which could easily turn into hundreds or thousands of shader variants if left unchecked. We are still unsure whether 256 shader variants would have been more optimal for our purposes instead of computing ~25 million comparisons per frame, but we conceptually understand the pros and cons of both approaches regardless.
 
-Clouds:
+**Clouds**:
 The clouds in our project use a modified version of an online tutorial (linked in References) demonstrating how to make Genshin Impact-like clouds based on public information of the developer’s workflow. While the effect we came up with is much simpler, we believe it evokes a similar sense of wonder that is not lifelike yet feels realistic and immersive for our game world. They consist of a real-world cloud texture for color and shape, and use basic Lambertian lighting techniques to calculate main light shadows based on a normal map made from noise. We take the absolute value of N⋅L so the effect is visible from the opposite direction, serving as a stylistic choice rather than being physically accurate. The alpha clipping threshold feature for transparent shaders is also being utilized to animate clouds appearing and disappearing at runtime alongside the alpha value itself, which are both determined by particle lifetime (VFX graph) but only ever used by the shader.
 It is also important to note that we set cloud particles to render a quad instead of a mesh for ease of use and improved baseline performance. Our decision to make planar clouds locked facing the negative Y-axis was primarily due to concerns regarding how billboard and ‘look at’ particles behave in Unity. We quickly noticed how they appear to rotate on the local Z-axis based on camera rotation, which would be fine if clouds rotated more in the real world. However, even when set to only look at the camera’s position, camera rotation still plays a noticeable role in how it is calculated. While this decision somewhat jeopardizes the lighting aspect of our clouds, we believe the trade-off was worth it for consistent, slow-moving clouds that feel grounded in the game world rather than being blatantly ‘fake’.
 
-Water:
+**Water**:
 
 <img width="956" height="524" alt="Screenshot 2026-12-04 122315" src="https://github.com/user-attachments/assets/031e56ca-c4d4-4fa5-9b52-d834e714b921" />
 
-Glass + Decal:
+**Glass + Decal**:
 Surprisingly, our glass shader was one of the longest to make due to evolving opinions, thoughts, and ideas. Unlike the water shader which progressed smoothly, we essentially scrapped one of our glass shaders and started from scratch.
 
-Outline:
+**Outline**:
 We have used the hull inversion technique for this due to its simplicity and easy to experiment with. Little did we know it does not look the best with cylinders, which is the only mesh we wanted to use it for. In terms of technical complexity, it is identical to the custom lit shader we made but with an additional pass to extrude vertices for the outline. We also included the ability for outlines to be affected by fog, though this is obviously pretty niche and is not needed in our game (mostly created for fun/practice).
 
-Transparency:
+**Transparency**:
 Our transparency shader is based on that shown in class, but altered to suit our purpose as a tree LOD. More specifically, we added environmental fog and the ability to receive necessary lighting toggles. Fog was a priority for this shader due to its use as primarily a background element, which fog enhances. One of the main affordances of LODs is their ability to blend in with elements at far distances, thus making it a worthy endeavor despite the small performance cost. In conjunction with Unity’s LOD system, we were able to heavily optimize the rendering load with ease while not compromising noticeable visual fidelity (in theory - we have not consulted the profiler yet, but 86 triangles filled with lit fragments seems an awful lot more than two unlit triangles, especially if we added more detailed meshes).
 
-Grass:
+**Grass**:
 
 
-Torch Fire:
+**Torch Fire**:
 There are three primary components to creating the torch effect seen above: ember particles, translucency, and a light source. We had originally intended to create two separate particle types representing the flame and embers individually, but replaced it with a light source for simplicity in terms of both visual aesthetic and implementation (i.e. instead of making/finding textures). Said light also flickers in intensity based on noise through gameplay code as well as real-time shadows which are supported by the custom shaders of surrounding objects. Conversely, the embers and translucency/heat effects were both created with a combination of VFX Graph and Shader Graph. The former essentially raises the particle performance as it runs on the GPU, while we use the latter to enhance these particles. Specifically, the ember shader samples the color buffer at each fragment’s position with a hint of noise so it looks slightly warped. Combine that with an intense red-orange color, a simple oval-like alpha mask, and basic upward gravity movements in VFX Graph, and it begins to look convincing for our visual style. Another benefit comes from easily changing shader variables based on particle state, namely increasing transparency over time to give the impression they are fading out. In a similar vein, we created separate shader and VFX graphs for translucent particles to convey the immense heat being emitted. They function identically to the embers aside from redundant features such as tint being omitted, thus rendering them as see-through distortions (fake translucency). Our rationale for this stemmed from individualized customization to ensure it suits En-Tree-Preneur stylistically while remaining relatively quick and easy to iterate upon. Little did we know at the time they could have shared most, if not all, functionality in a single shader and VFX graph pair. The only problem to our knowledge is that clouds do not appear distorted when looking through translucent areas, but this is only slightly noticeable when standing directly beside the torch. It still looks better than clouds not being included in the color buffer sample, which we fixed by decreasing the render queue of these particles.
 
 
@@ -99,10 +99,10 @@ Close up of an ember particle in-engine | Ember VFX Graph
 
 Ember Shader Graph
 
-Underwater Filter:
+**Underwater Filter**:
 This one is pretty simple - just a basic procedural noise overlay with parameters for coloring and noise configuration. It uses Shader Graph’s Voronoi node with a continually moving angle offset, giving the impression of being underwater. While not the most influential, we believe it serves as a nice touch of polish should users choose to venture outside the village. What is unique would be that it is one of our only custom screen-space effects.
 
-Colour Grading:
+**Colour Grading**:
 We initially implemented color grading following that which was taught in class, but with our own lookup textures. However, after some research and trial-and-error, we came to understand that the example approach is specific to the built-in render pipeline, hence why we were not getting the desired result. Finding a replacement method for the OnRenderImage method from BRP was pretty simple with some research as we were already familiar with renderer feature basics using Shader Graph. Actually replicating logic from the example into URPs API is a completely different story. As such, we settled with the color grading post processing feature built into URP, which may have been the intended approach anyway. We still included one of our three custom LUTs (monochrome) using the shader and camera script approach as it was the best looking of the three with that implementation, and we were unsure whether to prioritize accurate and appealing looks or custom shaders for this feature in particular.
 
 # References
